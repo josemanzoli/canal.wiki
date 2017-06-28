@@ -25,40 +25,40 @@
 <p><img src="http://dl.iteye.com/upload/attachment/0080/3086/468c1a14-e7ad-3290-9d3d-44ac501a7227.jpg" alt=""><br> From the top, replication is divided into three steps:</p>
 <ol>
 <li>Master records changes to the binary log (these records are called binary log events, binary log events, can be viewed through show binlog events);</li>
-<Li> The slave copies the master binary log events to its relay log; </ li>
-<Li> The slave redo event in the relay log will change the data that reflects itself. </ Li>
-</ Ol>
-<H3> canal works: </ h3>
-<P> <img width = "590" src = "http://dl.iteye.com/upload/attachment/0080/3107/c87b67ba-394c-3086-9577-9db05be04c95.jpg" alt = "" height = " 273 "> </ p>
-<P> The principle is relatively simple: </ p>
-<Ol>
-<Li> Canal simulation mysql slave interactive protocol, disguised as mysql slave, mysql master to send the dump protocol </ li>
-<Li> mysql master received a request to start, push the binary log to the slave (that is, canal) </ li>
-<Li> canal parse the binary log object (the original byte stream) </ li>
-</ Ol>
-<H1> architecture </ h1>
-<P> <img width = "548" src = "http://dl.iteye.com/upload/attachment/0080/3126/49550085-0cd2-32fa-86a6-f676db5b597b.jpg" alt = "" height = " 238 "style =" line-height: 1.5; "> </ p>
-<Font style: Arial, Helvetica, FreeSans, sans-serif; "> Description: </ p> </ p> </ p> </ p> </ p> </ p> <p>
-<Ul style = "line-height: 1.5; color: # 333333; font-family: Arial, Helvetica, FreeSans, sans-serif;">
-<Li> The server represents a canal run instance, corresponding to a jvm </ li>
-<Li> instance corresponds to a data queue (1 server corresponds to 1..n instance) </ li>
-</ Ul>
-<P> instance module: </ p>
-<Ul style = "line-height: 1.5; color: # 333333; font-family: Arial, Helvetica, FreeSans, sans-serif;">
-<Li> eventParser (data source access, simulated slave protocol and master to interact, protocol resolution) </ li>
-<Li> eventSink (Parser and Store linker for data filtering, processing, distribution) </ li>
-<Li> eventStore </ li>
-<Li> metaManager <incremental> & amp; consumption information manager </ li>
-</ Ul>
-<H2> knowledge science </ h2>
-<P style = "font-size: 14px; font-weight: normal; line-height: 21px;"> mysl's Binlay Log </ p>
-<Ul style = "font-size: 14px; font-weight: normal; line-height: 21px;">
-<Li> <a href="http://dev.mysql.com/doc/refman/5.5/en/binary-log.html"> http://dev.mysql.com/doc/refman/5.5/en /binary-log.html </a> </ li>
-<Li> <a href="http://www.taobaodba.com/html/474_mysqls-binary-log_details.html" style="line-height: 1.5;"> http://www.taobaodba.com/html /474_mysqls-binary-log_details.html </a> </ li>
-</ Ul>
-<P> Simple point: </ p>
-<Ul>
-<Li> mysql binlog is a multi-file storage, positioning a LogEvent need to binlog filename + binlog position, positioning </ li><li>mysql的binlog数据格式，按照生成的方式，主要分为：statement-based、row-based、mixed。<br><pre name="code" class="java">mysql&gt; show variables like 'binlog_format';
+<li> The slave copies the master binary log events to its relay log; </ li>
+<li> The slave redo event in the relay log will change the data that reflects itself. </ li>
+</ol>
+<H3> canal works: </h3>
+<p> <img width = "590" src = "http://dl.iteye.com/upload/attachment/0080/3107/c87b67ba-394c-3086-9577-9db05be04c95.jpg" alt = "" height = " 273 "> </p>
+<p> The principle is relatively simple: </p>
+<ol>
+<li> Canal simulation mysql slave interactive protocol, disguised as mysql slave, mysql master to send the dump protocol </li>
+<li> mysql master received a request to start, push the binary log to the slave (that is, canal) </li>
+<li> canal parse the binary log object (the original byte stream) </li>
+</ol>
+<h1> architecture </h1>
+<p> <img width = "548" src = "http://dl.iteye.com/upload/attachment/0080/3126/49550085-0cd2-32fa-86a6-f676db5b597b.jpg" alt = "" height = " 238 "style =" line-height: 1.5; "> </p>
+<font style: Arial, Helvetica, FreeSans, sans-serif; "> Description: </p> </p> </p> </p> </p> </p> <p>
+<ul style = "line-height: 1.5; color: # 333333; font-family: Arial, Helvetica, FreeSans, sans-serif;">
+<li> The server represents a canal run instance, corresponding to a jvm </li>
+<li> instance corresponds to a data queue (1 server corresponds to 1..n instance) </li>
+</ul>
+<p> instance module: </p>
+<ul style = "line-height: 1.5; color: # 333333; font-family: Arial, Helvetica, FreeSans, sans-serif;">
+<li> eventParser (data source access, simulated slave protocol and master to interact, protocol resolution) </li>
+<li> eventSink (Parser and Store linker for data filtering, processing, distribution) </li>
+<li> eventStore </li>
+<li> metaManager <incremental> & amp; consumption information manager </li>
+</ul>
+<h2> knowledge science </h2>
+<p style = "font-size: 14px; font-weight: normal; line-height: 21px;"> mysl's Binlay Log </p>
+<ul style = "font-size: 14px; font-weight: normal; line-height: 21px;">
+<li> <a href="http://dev.mysql.com/doc/refman/5.5/en/binary-log.html"> http://dev.mysql.com/doc/refman/5.5/en /binary-log.html </a> </li>
+<li> <a href="http://www.taobaodba.com/html/474_mysqls-binary-log_details.html" style="line-height: 1.5;"> http://www.taobaodba.com/html /474_mysqls-binary-log_details.html </a> </li>
+</ul>
+<p> Simple point: </p>
+<ul>
+<li> mysql binlog is a multi-file storage, positioning a LogEvent need to binlog filename + binlog position, positioning </li><li>mysql的binlog数据格式，按照生成的方式，主要分为：statement-based、row-based、mixed。<br><pre name="code" class="java">mysql&gt; show variables like 'binlog_format';
 +---------------+-------+
 | Variable_name | Value |
 +---------------+-------+
