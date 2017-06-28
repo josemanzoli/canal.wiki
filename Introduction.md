@@ -197,21 +197,21 @@ Column
 	value		[specific content, note for text]</pre>
 <p>Description:</p>
 <ul>
-<Li> can provide the contents of the field before and after the database changes, for the binlog does not name, isKey and other information to complete </ li>
-<Li> can provide ddl change statement </ li>
-</ Ul>
-<H2> HA mechanism design </ h2>
-<P> canal ha is divided into two parts, canal server and canal client corresponding to the corresponding ha to achieve </ p>
-<Ul>
-<Li> canal server: In order to reduce the request for mysql dump, different server on the instance requirements at the same time only one in the running, the other in the standby state. </ Li>
-<Li> canal client: In order to ensure order, an instance at the same time only by a canal client get / ack / rollback operation, otherwise the client can not guarantee the order to receive. </li>
+<li> can provide the contents of the field before and after the database changes, for the binlog does not name, isKey and other information to complete </li>
+<li> can provide ddl change statement </li>
+</ul>
+<h2> HA mechanism design </h2>
+<p> canal ha is divided into two parts, canal server and canal client corresponding to the corresponding ha to achieve </p>
+<ul>
+<li> canal server: In order to reduce the request for mysql dump, different server on the instance requirements at the same time only one in the running, the other in the standby state. </li>
+<li> canal client: In order to ensure order, an instance at the same time only by a canal client get / ack / rollback operation, otherwise the client can not guarantee the order to receive. </li>
 </ul>
 <p> The control of the entire HA mechanism is mainly dependent on the several features of the zookeeper, watcher and EPHEMERAL nodes (and session life cycle binding), you can look at my previous zookeeper related articles. </p>
 <p> </p>
 <p> Canal Server: </p>
 <p> <img width = "624" src = "http://dl.iteye.com/upload/attachment/0080/3303/d3202c26-e954-35c0-a319-57604102c57d.jpg" alt = "" height = " 341 "> <br> General steps: </p>
 <ol>
-When you want to start a canal instance, you first try to start a zookeeper to try to start (to achieve: create EPHEMERAL node, who created the success to allow who to start) <li> </span> /span> </li>
+When you want to start a canal instance, you first try to start a zookeeper to try to start (to achieve: create EPHEMERAL node, who created the success to allow who to start) <li> </span> </span> </li>
 <li> <span style = "line-height: 21px;"> After creating the zookeeper node, the corresponding canal server will start the corresponding canal instance, and the success of the canal instance will be in the standby state </span> </li>
 Once the zookeeper found that the node created by canal server A disappears, immediately notify the other canal server again Step 1 of the operation, re-elected a canal server startup instance. <li> <span style = "line-height: 21px; </span> </li>
 <li> <span style = "line-height: 21px;"> canal client Each time the connect, will first ask zookeeper who is currently started canal instance, and then establish a link, once the link is not available, will be re- Try connect. </span> </li>
