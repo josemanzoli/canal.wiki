@@ -129,7 +129,7 @@ Variable_name | Value |
 </ul>
 <h2> Instance Design </h2>
 <p> <br> <img width = "651" src = "http://dl.iteye.com/upload/attachment/0080/3247/5de1c9af-7798-3d42-bc43-5c54d82c4dbf.jpg" alt = "" Height = "415"> </p>
-<p> </ p>
+<p> </p>
 <p> instance represents an actual running data queue, including EventPaser, EventSink, EventStore and other components. </p>
 <p> Abstract CanalInstanceGenerator, mainly to consider the configuration of the management: </p>
 <ul>
