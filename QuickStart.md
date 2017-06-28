@@ -77,13 +77,15 @@ canal.instance.filter.regex =. * \\ .. *
 <p> </p>
 <p> 5. View the log </p>
 <pre name = "code" class = "java"> vi logs / canal / canal.log </pre>
-<pre name = "code" class = "java"> 2013-02-05 22: 45: 27.967 [main] INFO com.alibaba.otter.canal.deployer.CanalLauncher - ## start the canal server.
+<pre name = "code" class = "java">
+2013-02-05 22: 45: 27.967 [main] INFO com.alibaba.otter.canal.deployer.CanalLauncher - ## start the canal server.
 2013-02-05 22: 45: 28.113 [main] INFO com.alibaba.otter.canal.deployer.CanalController - ## start the canal server [10.1.29.120:11111]
 2013-02-05 22: 45: 28.210 [main] INFO com.alibaba.otter.canal.deployer.CanalLauncher - ## the canal server is running now ... </pre>
 <p> </p>
 <p> Log for specific instance: </p>
 <pre name = "code" class = "java"> vi logs / example / example.log </pre>
-<pre name = "code" class = "java"> 2013-02-05 22: 50: 45.636 [main] INFO c.a.o.c.i.spring.support.PropertyPlaceholderConfigurer - Loading properties file from class path resource [canal.properties]
+<pre name = "code" class = "java">
+2013-02-05 22: 50: 45.636 [main] INFO c.a.o.c.i.spring.support.PropertyPlaceholderConfigurer - Loading properties file from class path resource [canal.properties]
 2013-02-05 22: 50: 45.641 [main] INFO c.a.o.c.i.spring.support.PropertyPlaceholderConfigurer - Loading properties file from class path resource [example / instance.properties]
 2013-02-05 22: 50: 45.803 [main] INFO c.a.otter.canal.instance.spring.CanalInstanceWithSpring - start CannalInstance for 1-example
 2013-02-05 22: 50: 45.810 [main] INFO c.a.otter.canal.instance.spring.CanalInstanceWithSpring - start successful .... </pre>
