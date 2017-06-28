@@ -43,7 +43,7 @@ Drwxr-xr-x 2 jianghang jianghang 48 2013-02-05 21:29 logs </pre>
 ## mysql serverId
 Canal.instance.mysql.slaveId = 1234
 
-# position info, need to change their own database information
+**#position info, need to change their own database information**
 Canal.instance.master.address = 127.0.0.1:3306
 Canal.instance.master.journal.name =
 Canal.instance.master.position =
@@ -54,16 +54,16 @@ Canal.instance.master.timestamp =
 #Canal.instance.standby.position =
 #Canal.instance.standby.timestamp =
 
-# username/password, need to change their own database information
+**#username/password, need to change their own database information**
 canal.instance.dbUsername = canal
 canal.instance.dbPassword = canal
 canal.instance.defaultDatabaseName =
 canal.instance.connectionCharset = UTF-8
 
-# Table regex
+**#table regex**
 canal.instance.filter.regex =. * \\ .. *
 
-#########################################################################################
+#############################################################
 </pre>
 <p> </p>
 <p> </p>
