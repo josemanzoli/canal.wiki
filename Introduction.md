@@ -105,39 +105,38 @@ Variable_name | Value |
 <p> So, generally a database instance, will deploy multiple schemas, each schema will be concerned by one or more business side </p>
 <p> </p>
 <h3> data n: 1 business </h3>
-<p>  同样，当一个业务的数据规模达到一定的量级后，必然会涉及到水平拆分和垂直拆分的问题，针对这些拆分的数据需要处理时，就需要链接多个store进行处理，消费的位点就会变成多份，而且数据消费的进度无法得到尽可能有序的保证。</p>
-<p>  所以，在一定业务场景下，需要将拆分后的增量数据进行归并处理，比如按照时间戳/全局id进行排序归并.</p>
+<p> Similarly, when a business data size reaches a certain level, it will inevitably involve the level of split and vertical split the problem, for these split data need to be processed, you need to link multiple stores for processing , The consumption of the site will become multiple copies, and the progress of data consumption can not be guaranteed as much as possible. </p>
+<p> So, in a certain business scenario, you need to merge the incremental data after the merge processing, such as in accordance with the timestamp / global id sorting merge. </p>
 <p> </p>
-<h2>EventStore设计</h2>
-<ul style="color: #333333; font-family: Arial, Helvetica, FreeSans, sans-serif;">
-<li style="line-height: 1.5; margin-bottom: 0px; margin-left: 0px;">1.  目前仅实现了Memory内存模式，后续计划增加本地file存储，mixed混合模式</li>
-<li style="line-height: 1.5; margin-bottom: 0px; margin-left: 0px;">2.  借鉴了Disruptor的RingBuffer的实现思路</li>
+<h2> EventStore Design </h2>
+<ul style = "color: # 333333; font-family: Arial, Helvetica, FreeSans, sans-serif;">
+<li style = "line-height: 1.5; margin-bottom: 0px; margin-left: 0px;"> 1. Currently only implemented Memory memory mode, follow-up plan to increase the local file storage, mixed mixed mode </li>
+<li style = "line-height: 1.5; margin-bottom: 0px; margin-left: 0px;"> 2. Borrow the Disruptor RingBuffer implementation ideas </li>
 </ul>
-<p>RingBuffer设计：</p>
-<p><img width="331" src="http://dl.iteye.com/upload/attachment/0080/3237/063e8480-15c8-3e66-bbd3-9c44def09c8f.jpg" alt="" height="303"></p>
-<p>定义了3个cursor</p>
+<p> RingBuffer design: </p>
+<p> <img width = "331" src = "http://dl.iteye.com/upload/attachment/0080/3237/063e8480-15c8-3e66-bbd3-9c44def09c8f.jpg" alt = "" height = " 303 "> </p>
+<p> defines three cursor </p>
 <ul>
-<li>Put :  Sink模块进行数据存储的最后一次写入位置</li>
-<li>Get :  数据订阅获取的最后一次提取位置</li>
-<li>Ack :  数据消费成功的最后一次消费位置</li>
+<li> Put: The last write position of the Sink module for data storage </li>
+<li> Get: The last fetched location for the data subscription. </li>
+<li> Ack: The last time the consumer was successful in data consumption </li>
 </ul>
-<p>借鉴Disruptor的RingBuffer的实现，将RingBuffer拉直来看：<br><img width="620" src="http://dl.iteye.com/upload/attachment/0080/3239/4f58912d-7c8e-37de-b7b8-10dd21aa6c22.jpg" alt="" height="165"></p>
-<p>实现说明：</p>
+<p> learn from the implementation of the RingBuffer implementation of Disruptor, the RingBuffer straight to see: <br> <img width = "620" src = "http://dl.iteye.com/upload/attachment/0080/3239/4f58912d- 7c8e-37de-b7b8-10dd21aa6c22.jpg "alt =" "height =" 165 "> </p>
+<p> Implementation Description: </p>
 <ul>
-<li>Put/Get/Ack cursor用于递增，采用long型存储</li>
-<li>buffer的get操作，通过取余或者与操作。(与操作： cusor &amp; (size - 1) , size需要为2的指数，效率比较高)</li>
+<li> Put / Get / Ack cursor is used to increment, using long storage </li>
+<li> The get operation of the buffer, by taking over or with the operation. (With operation: cusor & amp; (size - 1), size needs 2 for the index, the efficiency is relatively high) </li>
 </ul>
-<h2>Instance设计</h2>
-<p><br><img width="651" src="http://dl.iteye.com/upload/attachment/0080/3247/5de1c9af-7798-3d42-bc43-5c54d82c4dbf.jpg" alt="" height="415"></p>
-<p> </p>
-<p>instance代表了一个实际运行的数据队列，包括了EventPaser,EventSink,EventStore等组件。</p>
-<p>抽象了CanalInstanceGenerator，主要是考虑配置的管理方式：</p>
+<h2> Instance Design </h2>
+<p> <br> <img width = "651" src = "http://dl.iteye.com/upload/attachment/0080/3247/5de1c9af-7798-3d42-bc43-5c54d82c4dbf.jpg" alt = "" Height = "415"> </p>
+<p> </ p>
+<p> instance represents an actual running data queue, including EventPaser, EventSink, EventStore and other components. </p>
+<p> Abstract CanalInstanceGenerator, mainly to consider the configuration of the management: </p>
 <ul>
-<li>manager方式： 和你自己的内部web console/manager系统进行对接。(目前主要是公司内部使用)</li>
-<li>spring方式：基于spring xml + properties进行定义，构建spring配置. </li>
+<li> manager: and your own internal web console / manager system docking. (Currently primarily used internally) </li>
+<li> spring method: based on the definition of spring xml + properties, build the spring configuration. </li>
 </ul>
-<h2>Server设计</h2>
-<p><br><img width="498" src="http://dl.iteye.com/upload/attachment/0080/3257/f4df38ba-59e2-398e-b5eb-1bbfbecc0676.jpg" alt="" height="254"></p>
+<h2> Server Design </h2><p><br><img width="498" src="http://dl.iteye.com/upload/attachment/0080/3257/f4df38ba-59e2-398e-b5eb-1bbfbecc0676.jpg" alt="" height="254"></p>
 <p>server代表了一个canal的运行实例，为了方便组件化使用，特意抽象了Embeded(嵌入式) / Netty(网络访问)的两种实现</p>
 <ul>
 <li>Embeded :  对latency和可用性都有比较高的要求，自己又能hold住分布式的相关技术(比如failover)</li>
