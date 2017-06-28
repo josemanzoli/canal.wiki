@@ -25,8 +25,8 @@ Mvn clean install -Dmaven.test.skip -Denv = release </pre>
 <p> After compiling, it will generate target / canal.deployer- $ version.tar.gz in the root directory </p>
 <p> </p>
 <p> 2. Decompress </p>
-<pre name = "code" class = "java"> mkdir / tmp / canal
-Tar zxvf canal.deployer- $ version.tar.gz -C / tmp / canal </pre>
+<pre name = "code" class = "java"> mkdir /tmp/canal
+tar zxvf canal.deployer-$version.tar.gz -C /tmp/canal </pre>
 <p> </p>
 <p> After decompression is complete, go to the / tmp / canal directory and see the following structure: </p>
 <p> </p>
