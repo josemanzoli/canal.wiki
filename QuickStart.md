@@ -39,30 +39,29 @@ Drwxr-xr-x 2 jianghang jianghang 48 2013-02-05 21:29 logs </pre>
 <p> </p>
 <p> Application parameters: </p>
 <pre name = "code" class = "shell"> vi conf / example / instance.properties </pre>
-<pre name = "code" class = "instance.properties"> 
-#################################################
+<pre name = "code" class = "instance.properties">#################################################
 ## mysql serverId
 Canal.instance.mysql.slaveId = 1234
 
-# Position info, need to change their own database information
+# position info, need to change their own database information
 Canal.instance.master.address = 127.0.0.1:3306
 Canal.instance.master.journal.name =
 Canal.instance.master.position =
 Canal.instance.master.timestamp =
 
-# Canal.instance.standby.address =
-# Canal.instance.standby.journal.name =
-# Canal.instance.standby.position =
-# Canal.instance.standby.timestamp =
+#Canal.instance.standby.address =
+#Canal.instance.standby.journal.name =
+#Canal.instance.standby.position =
+#Canal.instance.standby.timestamp =
 
-# Username / password, need to change their own database information
-Canal.instance.dbUsername = canal
-Canal.instance.dbPassword = canal
-Canal.instance.defaultDatabaseName =
-Canal.instance.connectionCharset = UTF-8
+# username/password, need to change their own database information
+canal.instance.dbUsername = canal
+canal.instance.dbPassword = canal
+canal.instance.defaultDatabaseName =
+canal.instance.connectionCharset = UTF-8
 
 # Table regex
-Canal.instance.filter.regex =. * \\ .. *
+canal.instance.filter.regex =. * \\ .. *
 
 #########################################################################################
 </pre>
