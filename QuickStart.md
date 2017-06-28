@@ -39,7 +39,8 @@ Drwxr-xr-x 2 jianghang jianghang 48 2013-02-05 21:29 logs </pre>
 <p> </p>
 <p> Application parameters: </p>
 <pre name = "code" class = "shell"> vi conf / example / instance.properties </pre>
-<pre name = "code" class = "instance.properties"> ################################### ##############
+<pre name = "code" class = "instance.properties"> 
+#################################################
 ## mysql serverId
 Canal.instance.mysql.slaveId = 1234
 
