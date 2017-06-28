@@ -84,25 +84,27 @@ Variable_name | Value |
 <p> mysl's Binlay Log Network Protocol: </p>
 <p> <img width = "667" src = "http://dl.iteye.com/upload/attachment/0080/3173/638a83ae-3b5c-3f83-9722-2c1912e7cac6.png" alt = "" height = " 352 "> </p>
 <p> </p>
-<p> Description: </p><ul>
-<li>图中的协议4byte header，主要是描述整个binlog网络包的length</li>
-<li>binlog event structure，详细信息请参考： <a href="http://forge.mysql.com/wiki/MySQL_Internals_Binary_Log">http://forge.mysql.com/wiki/MySQL_Internals_Binary_Log</a>
+<p> Description: </p>
+<ul>
+<ul>
+<li> The protocol 4byte header in the diagram mainly describes the length of the entire binlog network packet. </li>
+<li> binlog event structure. For more information, please refer to: <a href="http://forge.mysql.com/wiki/MySQL_Internals_Binary_Log"> http://forge.mysql.com/wiki/MySQL_Internals_Binary_Log </a>
 </li>
 </ul>
-<h2>EventSink设计</h2>
-<p><img width="647" src="http://dl.iteye.com/upload/attachment/0080/3214/0a2fd671-d6e9-3ed7-b110-6a3b738a3cb0.jpg" alt="" height="240"></p>
-<p>说明：</p>
+<h2> EventSink design </h2>
+<p> <img width = "647" src = "http://dl.iteye.com/upload/attachment/0080/3214/0a2fd671-d6e9-3ed7-b110-6a3b738a3cb0.jpg" alt = "" height = " 240 "> </p>
+<p> Description: </p>
 <ul>
-<li>数据过滤：支持通配符的过滤模式，表名，字段内容等</li>
-<li>数据路由/分发：解决1:n (1个parser对应多个store的模式)</li>
-<li>数据归并：解决n:1 (多个parser对应1个store)</li>
-<li>数据加工：在进入store之前进行额外的处理，比如join</li>
+<li> Data filtering: support for wildcard filter mode, table name, field content, etc. </li>
+<li> Data Routing / Distribution: Resolved 1: n (1 parser corresponds to multiple store modes) </li>
+<li> Data merge: Resolve n: 1 (multiple parser corresponds to 1 store) </li>
+<li> Data processing: Perform additional processing before entering the store, such as join </li>
 </ul>
-<h3>数据1:n业务</h3>
-<p>  为了合理的利用数据库资源， 一般常见的业务都是按照schema进行隔离，然后在mysql上层或者dao这一层面上，进行一个数据源路由，屏蔽数据库物理位置对开发的影响，阿里系主要是通过cobar/tddl来解决数据源路由问题。</p>
-<p>  所以，一般一个数据库实例上，会部署多个schema，每个schema会有由1个或者多个业务方关注</p>
+<h3> data 1: n business </h3>
+<p> In order to rational use of database resources, the general common business is in accordance with the schema to isolate, and then in the top of the mysql or dao this level, a data source routing, shielding the physical location of the database on the development of the impact of the main Is through cobar / tddl to solve the problem of data source routing. </p>
+<p> So, generally a database instance, will deploy multiple schemas, each schema will be concerned by one or more business side </p>
 <p> </p>
-<h3>数据n:1业务</h3>
+<h3> data n: 1 business </h3>
 <p>  同样，当一个业务的数据规模达到一定的量级后，必然会涉及到水平拆分和垂直拆分的问题，针对这些拆分的数据需要处理时，就需要链接多个store进行处理，消费的位点就会变成多份，而且数据消费的进度无法得到尽可能有序的保证。</p>
 <p>  所以，在一定业务场景下，需要将拆分后的增量数据进行归并处理，比如按照时间戳/全局id进行排序归并.</p>
 <p> </p>
