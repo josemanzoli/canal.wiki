@@ -136,84 +136,85 @@ Variable_name | Value |
 <li> manager: and your own internal web console / manager system docking. (Currently primarily used internally) </li>
 <li> spring method: based on the definition of spring xml + properties, build the spring configuration. </li>
 </ul>
-<h2> Server Design </h2><p><br><img width="498" src="http://dl.iteye.com/upload/attachment/0080/3257/f4df38ba-59e2-398e-b5eb-1bbfbecc0676.jpg" alt="" height="254"></p>
-<p>server代表了一个canal的运行实例，为了方便组件化使用，特意抽象了Embeded(嵌入式) / Netty(网络访问)的两种实现</p>
+<h2> Server Design </h2>
+<p> <br> <img width = "498" src = "http://dl.iteye.com/upload/attachment/0080/3257/f4df38ba-59e2-398e-b5eb-1bbfbecc0676.jpg" alt = "" Height = "254"> </p>
+<p> server represents a canal running instance, in order to facilitate the use of components, specifically abstracted Embeded (embedded) / Netty (network access) of the two implementations </p>
 <ul>
-<li>Embeded :  对latency和可用性都有比较高的要求，自己又能hold住分布式的相关技术(比如failover)</li>
-<li>Netty :  基于netty封装了一层网络协议，由canal server保证其可用性，采用的pull模型，当然latency会稍微打点折扣，不过这个也视情况而定。(阿里系的notify和metaq，典型的push/pull模型，目前也逐步的在向pull模型靠拢，push在数据量大的时候会有一些问题) </li>
+<li> Embeded: latency and usability are relatively high requirements, they can hold live related technology (such as failover) </li>
+<li> Netty: based on netty package a layer of network protocol, by the canal server to ensure its availability, the use of the pull model, of course, latency will be a little discount, but this also depends on the circumstances. (Ali of the notify and metaq, the typical push / pull model, is also gradually in the pull model to move closer, push the amount of data when there will be some problems) </li>
 </ul>
-<h2>增量订阅/消费设计</h2>
-<p><img width="427" src="http://dl.iteye.com/upload/attachment/0080/3297/9d7ed13e-6a86-386d-92f4-852238c475bf.jpg" alt="" height="524"></p>
-<p>具体的协议格式，可参见：<a href="https://github.com/alibaba/canal/blob/master/protocol/src/main/java/com/alibaba/otter/canal/protocol/CanalProtocol.proto">CanalProtocol.proto</a></p>
-<p>get/ack/rollback协议介绍：</p>
+<h2> Incremental Subscription / Consumer Design </h2>
+<p> <img width = "427" src = "http://dl.iteye.com/upload/attachment/0080/3297/9d7ed13e-6a86-386d-92f4-852238c475bf.jpg" alt = "" height = " 524 "> </p>
+<p> The specific protocol format can be found at: <a href = "https://github.com/alibaba/canal/blob/master/protocol/src/main/java/com/alibaba/otter/canal/protocol/ CanalProtocol.proto "> CanalProtocol.proto </a> </p>
+<p> get / ack / rollback protocol description: </p>
 <ul>
-<li>Message getWithoutAck(int batchSize)，允许指定batchSize，一次可以获取多条，每次返回的对象为Message，包含的内容为：<br>a. batch id 唯一标识<br>b. entries 具体的数据对象，对应的数据对象格式：<a href="https://github.com/alibaba/canal/blob/master/protocol/src/main/java/com/alibaba/otter/canal/protocol/EntryProtocol.proto">EntryProtocol.proto</a>
+<li> Message getWithoutAck (int batchSize), allows the specified batchSize, one can get multiple, each time the return of the object Message, contains: a. Batch id unique logo b. Entries specific Data object, corresponding data object format: <a href = "https://github.com/alibaba/canal/blob/master/protocol/src/main/java/com/alibaba/otter/canal/protocol/EntryProtocol. Proto "> EntryProtocol.proto </a>
 </li>
-<li>void rollback(long batchId)，顾命思议，回滚上次的get请求，重新获取数据。基于get获取的batchId进行提交，避免误操作</li>
-<li>void ack(long batchId)，顾命思议，确认已经消费成功，通知server删除数据。基于get获取的batchId进行提交，避免误操作</li>
+<li> void rollback (long batchId), Gu mind, roll back the last get request, re-obtain the data. Submit the batchId based on get to avoid misuse </li>
+<li> void ack (long batchId), Gu mind thinking, confirmed that consumption has been successful, notify the server to delete data. Submit the batchId based on get to avoid misuse </li>
 </ul>
-<p>canal的get/ack/rollback协议和常规的jms协议有所不同，允许get/ack异步处理，比如可以连续调用get多次，后续异步按顺序提交ack/rollback，项目中称之为流式api. </p>
-<p>流式api设计的好处：</p>
+<p> canal get / ack / rollback protocol and conventional jms protocol is different, allowing get / ack asynchronous processing, such as the call can be repeated several times, followed by asynchronous follow-up order ack / rollback, the project called stream Type api. </p>
+<p> Benefits of streaming api design: </p>
 <ul>
-<li>get/ack异步化，减少因ack带来的网络延迟和操作成本 (99%的状态都是处于正常状态，异常的rollback属于个别情况，没必要为个别的case牺牲整个性能)</li>
-<li>get获取数据后，业务消费存在瓶颈或者需要多进程/多线程消费时，可以不停的轮询get数据，不停的往后发送任务，提高并行化.  (作者在实际业务中的一个case：业务数据消费需要跨中美网络，所以一次操作基本在200ms以上，为了减少延迟，所以需要实施并行化)</li>
+<li> get / ack asynchronous, to reduce the network delay caused by ack and operating costs (99% of the state are in the normal state, abnormal rollback is individual circumstances, no need to sacrifice the entire performance for individual cases) </li>
+<li> get access to data, the business consumption bottlenecks or the need for multi-process / multi-threaded consumption, you can keep polling get data, keep sending tasks later, improve the parallelization. (Author in the actual business A case: business data consumption needs across the United States and China network, so a basic operation in more than 200ms, in order to reduce the delay, so the need for parallelization) </li>
 </ul>
-<p>流式api设计：</p>
-<p><img width="441" src="http://dl.iteye.com/upload/attachment/0080/3300/7f7986e5-d8c6-3a17-8796-71166e6bc2dc.jpg" alt="" height="277"></p>
+<p> Streaming api design: </p>
+<p> <img width = "441" src = "http://dl.iteye.com/upload/attachment/0080/3300/7f7986e5-d8c6-3a17-8796-71166e6bc2dc.jpg" alt = "" height = " 277 "> </p>
 <ul>
-<li>每次get操作都会在meta中产生一个mark，mark标记会递增，保证运行过程中mark的唯一性</li>
-<li>每次的get操作，都会在上一次的mark操作记录的cursor继续往后取，如果mark不存在，则在last ack cursor继续往后取</li>
-<li>进行ack时，需要按照mark的顺序进行数序ack，不能跳跃ack. ack会删除当前的mark标记，并将对应的mark位置更新为last ack cusor</li>
-<li>一旦出现异常情况，客户端可发起rollback情况，重新置位：删除所有的mark, 清理get请求位置，下次请求会从last ack cursor继续往后取</li>
+<li> Each time a get operation produces a mark in the meta, the mark mark is incremented to ensure that the mark is unique during the run. </li>
+<li> Each get operation, will be in the last mark operation record of the cursor continue to take, if the mark does not exist, then continue to take the last ack cursor </li>
+<li> When you execute ack, you need to do a few words in the order of mark ack, can not jump ack. Ack will delete the current mark mark, and the corresponding mark location is updated to last ack cusor </li>
+<li> Once an exception occurs, the client can initiate a rollback condition, re-set: delete all the mark, clean up the request request location, the next request will continue from the last ack cursor to take </li>
 </ul>
-<h3>数据对象格式：<a href="https://github.com/alibaba/canal/blob/master/protocol/src/main/java/com/alibaba/otter/canal/protocol/EntryProtocol.proto" style="font-size: 14px; line-height: 1.5; color: #bc2a4d; text-decoration: underline;">EntryProtocol.proto</a>
+<h3> Data object format: <a href = "https://github.com/alibaba/canal/blob/master/protocol/src/main/java/com/alibaba/otter/canal/protocol/EntryProtocol.proto" Style = "font-size: 14px; line-height: 1.5; color: # bc2a4d; text-decoration: underline;"> EntryProtocol.proto </a>
 </h3>
 <pre name="code" class="java">Entry
 	Header
-		logfileName [binlog文件名]
+		logfileName [binlog filename]
 		logfileOffset [binlog position]
-		executeTime [binlog里记录变更发生的时间戳]
-		schemaName [数据库实例]
-		tableName [表名]
-		eventType [insert/update/delete类型]
-	entryType 	[事务头BEGIN/事务尾END/数据ROWDATA]
-	storeValue 	[byte数据,可展开，对应的类型为RowChange]
+		executeTime [record the time stamp of change in binlog]
+		schemaName [database instance]
+		tableName [table name]
+		eventType [insert/update/delete type] 
+	entryType 	[transaction header BEGIN / transaction end END / data ROWDATA]
+	storeValue 	[byte data, expandable, the corresponding type is RowChange]
 	
 RowChange
-	isDdl		[是否是ddl变更操作，比如create table/drop table]
-	sql		[具体的ddl sql]
-	rowDatas	[具体insert/update/delete的变更数据，可为多条，1个binlog event事件可对应多条变更，比如批处理]
-		beforeColumns [Column类型的数组]
-		afterColumns [Column类型的数组]
+	isDdl		[whether it is ddl change operation, such as create table / drop table]
+	sql		[specific ddl sql]
+	rowDatas	[specific insert / update / delete change data can be multiple, one binlog event events can correspond to multiple changes, such as batch]
+		beforeColumns [array of column type]
+		afterColumns [array of column type]
 		
 Column 
-	index		[column序号]
+	index		[column serial number]
 	sqlType		[jdbc type]
 	name		[column name]
-	isKey		[是否为主键]
-	updated		[是否发生过变更]
-	isNull		[值是否为null]
-	value		[具体的内容，注意为文本]</pre>
-<p>说明：</p>
+	isKey		[whether the primary key]
+	updated		[has changed]
+	isNull		[value is null]
+	value		[specific content, note for text]</pre>
+<p>Description:</p>
 <ul>
-<li>可以提供数据库变更前和变更后的字段内容，针对binlog中没有的name,isKey等信息进行补全</li>
-<li>可以提供ddl的变更语句</li>
+<Li> can provide the contents of the field before and after the database changes, for the binlog does not name, isKey and other information to complete </ li>
+<Li> can provide ddl change statement </ li>
+</ Ul>
+<H2> HA mechanism design </ h2>
+<P> canal ha is divided into two parts, canal server and canal client corresponding to the corresponding ha to achieve </ p>
+<Ul>
+<Li> canal server: In order to reduce the request for mysql dump, different server on the instance requirements at the same time only one in the running, the other in the standby state. </ Li>
+<Li> canal client: In order to ensure order, an instance at the same time only by a canal client get / ack / rollback operation, otherwise the client can not guarantee the order to receive. </li>
 </ul>
-<h2>HA机制设计</h2>
-<p>canal的ha分为两部分，canal server和canal client分别有对应的ha实现</p>
-<ul>
-<li>canal server:  为了减少对mysql dump的请求，不同server上的instance要求同一时间只能有一个处于running，其他的处于standby状态. </li>
-<li>canal client: 为了保证有序性，一份instance同一时间只能由一个canal client进行get/ack/rollback操作，否则客户端接收无法保证有序。</li>
-</ul>
-<p>整个HA机制的控制主要是依赖了zookeeper的几个特性，watcher和EPHEMERAL节点(和session生命周期绑定)，可以看下我之前zookeeper的相关文章。</p>
+<p> The control of the entire HA mechanism is mainly dependent on the several features of the zookeeper, watcher and EPHEMERAL nodes (and session life cycle binding), you can look at my previous zookeeper related articles. </p>
 <p> </p>
-<p>Canal Server: </p>
-<p><img width="624" src="http://dl.iteye.com/upload/attachment/0080/3303/d3202c26-e954-35c0-a319-57604102c57d.jpg" alt="" height="341"><br>大致步骤：</p>
+<p> Canal Server: </p>
+<p> <img width = "624" src = "http://dl.iteye.com/upload/attachment/0080/3303/d3202c26-e954-35c0-a319-57604102c57d.jpg" alt = "" height = " 341 "> <br> General steps: </p>
 <ol>
-<li><span style="line-height: 21px;">canal server要启动某个canal instance时都先向zookeeper进行一次尝试启动判断  (实现：创建EPHEMERAL节点，谁创建成功就允许谁启动)</span></li>
-<li><span style="line-height: 21px;">创建zookeeper节点成功后，对应的canal server就启动对应的canal instance，没有创建成功的canal instance就会处于standby状态</span></li>
-<li><span style="line-height: 21px;">一旦zookeeper发现canal server A创建的节点消失后，立即通知其他的canal server再次进行步骤1的操作，重新选出一个canal server启动instance.</span></li>
-<li><span style="line-height: 21px;">canal client每次进行connect时，会首先向zookeeper询问当前是谁启动了canal instance，然后和其建立链接，一旦链接不可用，会重新尝试connect.</span></li>
+When you want to start a canal instance, you first try to start a zookeeper to try to start (to achieve: create EPHEMERAL node, who created the success to allow who to start) <li> </span> /span> </li>
+<li> <span style = "line-height: 21px;"> After creating the zookeeper node, the corresponding canal server will start the corresponding canal instance, and the success of the canal instance will be in the standby state </span> </li>
+Once the zookeeper found that the node created by canal server A disappears, immediately notify the other canal server again Step 1 of the operation, re-elected a canal server startup instance. <li> <span style = "line-height: 21px; </span> </li>
+<li> <span style = "line-height: 21px;"> canal client Each time the connect, will first ask zookeeper who is currently started canal instance, and then establish a link, once the link is not available, will be re- Try connect. </span> </li>
 </ol>
-<p><span style="line-height: 21px;">Canal Client的方式和canal server方式类似，也是利用zookeeper的抢占</span><span style="line-height: 21px;">EPHEMERAL节点的方式进行控制. </span></p>
+</span> </span> <span style = "line-height: 21px;"> EPHEMERAL node </span> <span style = "line-height: 21px;"> The Canal Client is similar to the canal server The way to control. </span> </p>
 <p> </p>
