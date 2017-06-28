@@ -58,35 +58,33 @@
 </ul>
 <p> Simple point: </p>
 <ul>
-<li> mysql binlog is a multi-file storage, positioning a LogEvent need to binlog filename + binlog position, positioning </li><li>mysql的binlog数据格式，按照生成的方式，主要分为：statement-based、row-based、mixed。<br><pre name="code" class="java">mysql&gt; show variables like 'binlog_format';
-+---------------+-------+
-| Variable_name | Value |
-+---------------+-------+
-| binlog_format | ROW   |
-+---------------+-------+
-1 row in set (0.00 sec)</pre>
+<li> mysql binlog data format, according to the generated way, mainly divided into: statement-based, row-based, mixed. <br> <pre name = "code" class = "java"> mysql & gt; show variables like 'binlog_format';
++ --------------- + ------- +
+Variable_name | Value |
++ --------------- + ------- +
+| Binlog_format | ROW |
++ --------------- + ------- +
+1 row in set (0.00 sec) </pre>
 </li>
 </ul>
-<p>目前canal支持所有模式的增量订阅(但配合同步时，因为statement只有sql，没有数据，无法获取原始的变更日志，所以一般建议为ROW模式)</p>
+<p> Currently canal support all models of incremental subscriptions (but with the synchronization, because the statement only sql, no data, can not get the original change log, it is generally recommended for the ROW mode) </p><p></p>
 <p> </p>
-<p> </p>
-<h2>EventParser设计</h2>
-<p>大致过程：</p>
-<p><img width="707" src="http://dl.iteye.com/upload/attachment/0080/3143/7951c169-f7df-3cb3-aebb-d924f57311cb.jpg" alt="" height="406"></p>
-<p>整个parser过程大致可分为几步：</p>
+<h2> EventParser Design </h2>
+<p> Approximate process: </p>
+<p> <img width = "707" src = "http://dl.iteye.com/upload/attachment/0080/3143/7951c169-f7df-3cb3-aebb-d924f57311cb.jpg" alt = "" height = " 406 "> </p>
+<p> The entire parser process can be divided into a few steps: </p>
 <ol>
-<li>Connection获取上一次解析成功的位置  (如果第一次启动，则获取初始指定的位置或者是当前数据库的binlog位点)</li>
-<li>Connection建立链接，发送BINLOG_DUMP指令<br> // 0. write command number<br> // 1. write 4 bytes bin-log position to start at<br> // 2. write 2 bytes bin-log flags<br> // 3. write 4 bytes server id of the slave<br> // 4. write bin-log file name</li>
-<li>Mysql开始推送Binaly Log</li>
-<li>接收到的Binaly Log的通过Binlog parser进行协议解析，补充一些特定信息<br>// 补充字段名字，字段类型，主键信息，unsigned类型处理</li>
-<li>传递给EventSink模块进行数据存储，是一个阻塞操作，直到存储成功</li>
-<li>存储成功后，定时记录Binaly Log位置</li>
+<li> Connection Get the location where the last resolution was successful (if the first time you start, get the initial location or the binlog of the current database) </li>
+<li> Connection to establish link, send BINLOG_DUMP instruction <br> // 0. write command number <br> // 1. write 4 bytes bin-log position to start at <br> // 2. write 2 bytes bin-log Flags <br> // 3. write 4 bytes server id of the slave <br> // 4. write bin-log file name </li>
+<li> Mysql starts pushing Binaly Log </li>
+<li> The received Binaly Log is parsed by Binlog parser, supplementing some specific information <br> // Supplementary field name, field type, primary key information, unsigned type processing </li>
+<li> passed to the EventSink module for data storage, is a blocking operation until the storage is successful </li>
+<li> Timely record Binaly Log position after storage is successful </li>
 </ol>
-<p>mysql的Binlay Log网络协议：</p>
-<p><img width="667" src="http://dl.iteye.com/upload/attachment/0080/3173/638a83ae-3b5c-3f83-9722-2c1912e7cac6.png" alt="" height="352"></p>
+<p> mysl's Binlay Log Network Protocol: </p>
+<p> <img width = "667" src = "http://dl.iteye.com/upload/attachment/0080/3173/638a83ae-3b5c-3f83-9722-2c1912e7cac6.png" alt = "" height = " 352 "> </p>
 <p> </p>
-<p>说明：</p>
-<ul>
+<p> Description: </p><ul>
 <li>图中的协议4byte header，主要是描述整个binlog网络包的length</li>
 <li>binlog event structure，详细信息请参考： <a href="http://forge.mysql.com/wiki/MySQL_Internals_Binary_Log">http://forge.mysql.com/wiki/MySQL_Internals_Binary_Log</a>
 </li>
