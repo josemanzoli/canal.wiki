@@ -7,8 +7,8 @@ Server_id = 1 # configuration mysql replaction need to be defined, and canal can
 B. Canal principle is to simulate their own mysql slave, so here must be as mysql slave related authority. </div>
 <div class = "iteye-blog-content-contain">
 <pre class = "java" name = "code"> CREATE USER canal IDENTIFIED BY 'canal';
-GRANT SELECT, REPLICATION SLAVE, REPLICATION CLIENT ON *. * TO 'canal' @ '%';
-- GRANT ALL PRIVILEGES ON *. * TO 'canal' @ '%';
+GRANT SELECT, REPLICATION SLAVE, REPLICATION CLIENT ON *.* TO 'canal'@'%';
+-- GRANT ALL PRIVILEGES ON *.* TO 'canal'@'%' ;
 FLUSH PRIVILEGES; </pre>
 <p> for existing accounts can be directly through the grant
 <h2> Startup steps: </h2>
