@@ -19,9 +19,9 @@ Download, such as 1.0.17 version as an example:
 <pre name = "code" class = "java"> wget https://github.com/alibaba/canal/releases/download/canal-1.0.17/canal.deployer-1.0.17.tar.gz </pre>
 <p> or </p>
 <p> compile your own </p>
-<pre name = "code" class = "java"> git clone git@github.com: alibaba / canal.git
-Cd canal;
-Mvn clean install -Dmaven.test.skip -Denv = release </pre>
+<pre name = "code" class = "java"> git clone git@github.com: alibaba/canal.git
+cd canal;
+mvn clean install -Dmaven.test.skip -Denv=release </pre>
 <p> After compiling, it will generate target / canal.deployer- $ version.tar.gz in the root directory </p>
 <p> </p>
 <p> 2. Decompress </p>
